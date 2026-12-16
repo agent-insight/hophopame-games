@@ -19,10 +19,12 @@
 | image | 掲載許可のある画像URL (HTTPS) |
 | color | 画像の背景色 (省略可) |
 | article | 作品紹介のnote URL (HTTPS) |
-| issue | このリポジトリに作成した公開感想欄のIssue番号。省略時はnote記事に案内 |
+| issue | 過去のGitHub感想欄のIssue番号（任意） |
 
-コメントはサイト内のUtterancesから投稿し、GitHub Issuesに保存されます。初回投稿には閲覧者によるGitHub認証が必要です。削除とモデレーションはGitHub Issues上で行えます。Utterancesはこの公開リポジトリに設定し、投稿元をutterances.jsonで指定します。
+ゲストコメントはGoogle Apps Scriptの専用Webアプリで受け付けます。投稿時のログインは不要で、表示名と感想がサイトに公開されます。公開済みのGitHubコメントは旧コメント欄のリンクから確認できます。
 
 掲載日とRobloxのゲーム公開日は別です。HOPHOPAME作品の画像はHOPHOPAMEのnote記事から読み込みます。
 
-トップのマガジンメンバー作品には、メンバー掲載作品と `magazineStudioIds` で選んだHOPHOPAME作品を表示します。ブックマークは作品IDでブラウザのローカルストレージに保存されます。
+トップのマガジンメンバー作品には、メンバー掲載作品と `magazineStudioIds` で選んだHOPHOPAME作品を表示します。トップの「まずはブックマーク！」から、このサイトをブラウザのお気に入りに登録する手順を確認できます。
+
+新規作品のゲストコメントを有効にするときは、コメント専用Apps Scriptの `GAME_IDS` に同じ作品IDを追加し、既存のWebアプリのデプロイを新バージョンに更新してください。

@@ -76,10 +76,6 @@ h1 { margin: 0; font-size: clamp(2rem, 4.15vw, 3.35rem); line-height: 1.27; lett
 .collections { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-block: 20px 15px; border-bottom: 1px solid #cbd8e5; }
 .collections button { border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); min-height: 44px; padding: 0 .55rem; font-size: .93rem; font-weight: 800; }
 .collections button[aria-pressed=true] { border-color: #148463; color: #134c42; }
-.collections .bookmarks-tab { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: #614205; }
-.bookmarks-tab .bookmark-icon { width: 10px; height: 14px; }
-#bookmark-count { min-width: 1.4em; padding: 1px 4px; border-radius: 6px; background: #fff2d3; text-align: center; }
-.bookmark-help { margin: 0 0 12px; font-size: .83rem; line-height: 1.6; color: var(--muted); }
 .controls { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .genres { display: flex; flex-wrap: wrap; gap: 7px; }
 .genres button, .sort select { min-height: 38px; border: 1px solid #cbd8e5; border-radius: 8px; color: var(--ink); background: white; font-size: .82rem; font-weight: 750; padding: .4rem .7rem; }
@@ -87,21 +83,8 @@ h1 { margin: 0; font-size: clamp(2rem, 4.15vw, 3.35rem); line-height: 1.27; lett
 .count { margin: 15px 0 10px; color: var(--muted); font-size: .83rem; }
 .game-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 .game-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: 0 5px 16px #182d4810; }
-.game-media { position: relative; }
 .game-cover { position: relative; display: block; aspect-ratio: 1.88; overflow: hidden; }
 .game-cover:focus-visible { outline-offset: -4px; }
-.card-bookmark {
-  position: absolute; top: 8px; right: 8px; display: grid; place-items: center;
-  width: 44px; height: 44px; border: 1px solid #d3dce6; border-radius: 10px;
-  color: #183354; background: #fff; box-shadow: 0 2px 9px #13233b32;
-}
-.card-bookmark .bookmark-icon::after {
-  content: ""; position: absolute; inset: 2px 2px 4px; background: white;
-  clip-path: polygon(0 0,100% 0,100% 100%,50% 70%,0 100%);
-}
-.card-bookmark[aria-pressed=true] { border-color: #a97515; color: #443002; background: #ffd76b; }
-.card-bookmark[aria-pressed=true] .bookmark-icon::after { display: none; }
-.card-bookmark:hover { border-color: currentColor; }
 .genre-tag { position: absolute; top: 11px; left: 11px; border-radius: 6px; background: #142640f5; color: white; font-size: .73rem; font-weight: 800; padding: .34rem .55rem; }
 .game-body { display: flex; flex: 1; flex-direction: column; padding: 15px 15px 13px; }
 .game-body h3 { margin: 0; font-size: 1.13rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -162,7 +145,6 @@ dialog > p, #feedback-content { line-height: 1.75; color: var(--muted); font-siz
   .search { width: 100%; }
   .collections { gap: 1px 5px; margin-block: 12px; }
   .collections button { padding: 0 .32rem; font-size: .82rem; }
-  .collections .bookmarks-tab { margin-left: 0; }
   .controls { flex-direction: column; align-items: stretch; }
   .sort { align-self: flex-end; }
   .game-grid { gap: 12px; }
@@ -198,8 +180,13 @@ dialog > p, #feedback-content { line-height: 1.75; color: var(--muted); font-siz
 .copy-status { display: block; margin-top: .4rem; color: var(--muted); font-size: .82rem; }
 #feedback { width: min(690px,calc(100% - 24px)); }
 #feedback-content p { margin-block: .5rem; }
-.comment-frame { display: block; width: 100%; height: 260px; border: 0; }
+.guest-comment-frame { display: block; width: 100%; height: min(54vh, 430px); min-height: 280px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .feedback-links { margin-top: 12px; }
 @media (max-width: 690px) {
   .play-steps { grid-template-columns: 1fr; }
 }
+
+.bookmark-instructions { margin-bottom: 0; }
+.bookmark-instructions dt { font-weight: 800; margin-top: .75rem; }
+.bookmark-instructions dd { margin: .18rem 0 0; color: var(--muted); }
+.bookmark-instructions kbd { padding: .12rem .35rem; border-radius: 5px; border: 1px solid var(--line); background: #f4f7fb; color: var(--ink); }

@@ -11,9 +11,9 @@
   <meta property="og:url" content="https://agent-insight.github.io/hophopame-games/">
   <title>HOPHOPAME Games｜Robloxゲーム広場</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%235be3ba'/%3E%3Cpath d='m16 11 13 9-13 9z' fill='%2313233b'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="games.js?v=2" defer></script>
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -31,7 +31,7 @@
         <h1 id="intro">Robloxの公開の壁を、<br>みんなで突破しよう。</h1>
         <p class="intro">テストプレイ中のゲームも、公開済みのゲームも、ひとりで遊んでくれる人を集めるのは大変です。ここでは作品を持ち寄り、お互いに遊んで感想を交換します。遊んだ人の声を改善に生かし、もっと多くの人へ作品を届けましょう。</p>
         <div class="hero-actions">
-          <a class="button bookmark-cta" href="#games" data-collection="bookmarks"><span class="bookmark-icon" aria-hidden="true"></span>まずはブックマーク！</a>
+          <button class="button bookmark-cta" id="bookmark-guide-button" type="button" aria-haspopup="dialog" aria-controls="bookmark-guide"><span class="bookmark-icon" aria-hidden="true"></span>まずはブックマーク！</button>
           <a class="button primary" href="#games" data-collection="members">メンバー作品を見る <span aria-hidden="true">↓</span></a>
         </div>
       </div>
@@ -62,10 +62,7 @@
         <button type="button" data-collection="all" aria-pressed="false">すべて</button>
         <button type="button" data-collection="members" aria-pressed="true">マガジンメンバー作品</button>
         <button type="button" data-collection="studio" aria-pressed="false">HOPHOPAME作品</button>
-        <button type="button" class="bookmarks-tab" data-collection="bookmarks" aria-pressed="false"><span class="bookmark-icon" aria-hidden="true"></span>ブックマーク <span id="bookmark-count">0</span></button>
       </div>
-      <p class="bookmark-help" id="bookmark-help" hidden>作品カードのしおりアイコンを押すと、このブラウザに保存できます。もう一度押すと解除できます。</p>
-      <div id="bookmark-status" class="sr-only" role="status"></div>
       <div class="controls">
         <div id="genres" class="genres" role="group" aria-label="ジャンル"></div>
         <label class="sort"><span class="sr-only">並び順</span><select id="sort"><option value="recommended">おすすめ順</option><option value="new">掲載日が新しい順</option><option value="old">掲載日が古い順</option></select></label>
@@ -122,6 +119,19 @@
       <a href="https://note.com/hophopame" target="_blank" rel="noopener">note ↗</a>
     </div>
   </footer>
+
+  <dialog id="bookmark-guide" aria-labelledby="bookmark-guide-title">
+    <div class="dialog-head">
+      <h2 id="bookmark-guide-title">このサイトをお気に入りに登録</h2>
+      <form method="dialog"><button class="close" aria-label="ブックマーク案内を閉じる" autofocus>×</button></form>
+    </div>
+    <dl class="bookmark-instructions">
+      <dt>Windows</dt><dd><kbd>Ctrl</kbd> + <kbd>D</kbd> を押します。</dd>
+      <dt>Mac</dt><dd><kbd>⌘</kbd> + <kbd>D</kbd> を押します。</dd>
+      <dt>iPhone・iPadのSafari</dt><dd>共有メニューから「ブックマークを追加」を選びます。</dd>
+      <dt>AndroidのChrome</dt><dd>右上のメニュー（︙）を開き、星マーク（☆）を押します。</dd>
+    </dl>
+  </dialog>
 
   <dialog id="feedback" aria-labelledby="feedback-title">
     <div class="dialog-head">
