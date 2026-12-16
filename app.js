@@ -202,7 +202,7 @@ function openFeedback(game) {
   content.replaceChildren();
   const guide = select('#feedback-guide');
   guide.textContent = game.issue
-    ? 'ニックネームやRobloxの表示名を添えて、遊んだ感想を一言お願いします♪ コメントは公開されます。初回は「Sign in to comment」からGitHubにログインすると、この欄で投稿できます。'
+    ? 'ニックネームやRobloxの表示名を添えて、遊んだ感想を一言お願いします♪ コメントは公開されます。初回は「Sign in with GitHub」からGitHubにログインすると、この欄で投稿できます。'
     : 'ニックネームやRobloxの表示名を添えて、noteの作品紹介記事に感想をお寄せください。';
   if (!feedback.open) feedback.showModal();
   if (!game.issue) return;
