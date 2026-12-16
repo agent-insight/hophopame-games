@@ -28,3 +28,7 @@
 トップのマガジンメンバー作品には、メンバー掲載作品と `magazineStudioIds` で選んだHOPHOPAME作品を表示します。トップの「まずはブックマーク！」から、このサイトをブラウザのお気に入りに登録する手順を確認できます。
 
 新規作品のゲストコメントを有効にするときは、コメント専用Apps Scriptの `GAME_IDS` に同じ作品IDを追加し、既存のWebアプリのデプロイを新バージョンに更新してください。
+
+## アクセス解析
+
+`index.html` の Google タグは、HOPHOPAME Games 専用の [Google Analytics 4 プロパティ](https://analytics.google.com/analytics/web/#/a410581296p570349631/reports/intelligenthome) に送信します。ウェブストリームの測定 ID は `G-BPW5LEY24L` です。ページ閲覧と外部リンクのクリックを計測します。

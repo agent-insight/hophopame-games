@@ -3,6 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Google Analytics 4: HOPHOPAME Games Web -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BPW5LEY24L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    if (window.location.origin === 'https://agent-insight.github.io') {
+      const pageUrl = new URL(window.location.href);
+      pageUrl.hash = '';
+      for (const key of [...pageUrl.searchParams.keys()]) {
+        if (!/^utm_(source|medium|campaign|id|term|content)$/.test(key)) {
+          pageUrl.searchParams.delete(key);
+        }
+      }
+      gtag('js', new Date());
+      gtag('config', 'G-BPW5LEY24L', {
+        page_location: pageUrl.href,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false
+      });
+    }
+  </script>
   <meta name="theme-color" content="#13233b">
   <meta name="description" content="Robloxのテストプレイと公開後のプレイを仲間と協力。お互いのゲームを遊び、感想を届けて、もっと多くの人に作品を届けよう。">
   <meta property="og:title" content="HOPHOPAME Games｜Robloxゲーム広場">
@@ -118,6 +139,11 @@
       <a href="https://www.roblox.com/ja/communities/195795272/HOPHOPAME-Games" target="_blank" rel="noopener">Robloxコミュニティ ↗</a>
       <a href="https://note.com/hophopame" target="_blank" rel="noopener">note ↗</a>
     </div>
+    <details class="wrap" style="margin-top: .8rem; line-height: 1.7">
+      <summary>アクセス解析について</summary>
+      <p>当サイトはGoogle Analyticsを利用し、Cookieなどを使ってページの閲覧、流入元、外部リンクのクリックを集計します。コメントの表示名や本文はアクセス解析に送信しません。</p>
+      <p><a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用 ↗</a> · <a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">アクセス解析の無効化 ↗</a></p>
+    </details>
   </footer>
 
   <dialog id="bookmark-guide" aria-labelledby="bookmark-guide-title">
