@@ -1,4 +1,6 @@
 const repository = 'agent-insight/hophopame-games';
+const commentOrigin = 'https://utteranc.es';
+const messageUrl = 'https://note.com/hophopame/message';
 const magazineUrl = 'https://note.com/hophopame/m/m2f0648f9794a';
 const select = selector => document.querySelector(selector);
 const query = select('#query');
@@ -6,7 +8,8 @@ const sort = select('#sort');
 const feedback = select('#feedback');
 let collection = 'all';
 let genre = '';
-let commentRequest;
+let commentFrame;
+let commentTimer;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -79,7 +82,7 @@ function render() {
       element('p', '', '掲載希望を受け付けた作品を順次追加します。マガジンでは、メンバーの開発日記やテストプレイ募集を読めます。'),
       link('マガジンの記事を見る ↗', magazineUrl, 'button dark'));
     const apply = element('a', 'button comment-button', '掲載を希望する ↓');
-    apply.href = '#submit';
+    apply.href = '#member-template';
     empty.append(apply);
   } else {
     empty.append(element('h3', '', '条件に合うゲームが見つかりませんでした。'));
@@ -113,6 +116,7 @@ function updateGenres() {
 function setCollection(value) {
   collection = value;
   genre = '';
+  select('#member-template').hidden = value !== 'members';
   document.querySelectorAll('button[data-collection]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
   });
@@ -120,50 +124,121 @@ function setCollection(value) {
   render();
 }
 
-async function openFeedback(game) {
-  commentRequest?.abort();
-  const controller = new AbortController();
-  commentRequest = controller;
+const listingTemplate = [
+  '件名：Robloxゲーム掲載希望',
+  '',
+  'HOPHOPAMEさん、ゲーム広場への掲載を希望します。',
+  '',
+  'ゲーム名：',
+  'RobloxのプレイURL：',
+  'ゲーム説明（どんな遊びができるか）：',
+  'ジャンル：',
+  '所有者名（Robloxのユーザー名／グループ名）：',
+  'その他（任意・テストで見てほしい点、対応端末、noteの紹介記事URLなど）：'
+].join('\n');
+
+for (const template of document.querySelectorAll('[data-listing-template]')) {
+  const field = element('textarea', 'template-text');
+  field.readOnly = true;
+  field.value = listingTemplate;
+  field.setAttribute('aria-label', '掲載希望メッセージのテンプレート');
+  const actions = element('div', 'link-row');
+  const copy = element('button', 'button dark', 'テンプレートをコピー');
+  copy.type = 'button';
+  const status = element('span', 'copy-status');
+  status.setAttribute('role', 'status');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(listingTemplate);
+      status.textContent = 'コピーしました。noteのメッセージ欄に貼り付けてください。';
+    } catch {
+      field.focus();
+      field.select();
+      status.textContent = 'テンプレートを選択しました。コピーしてnoteに貼り付けてください。';
+    }
+  });
+  actions.append(copy, link('noteでメッセージを送る ↗', messageUrl, 'button primary'));
+  template.append(field, actions, status);
+}
+
+function feedbackUrl(game) {
+  const url = new URL(window.location.href);
+  url.hash = '';
+  url.searchParams.delete('utterances');
+  if (game) url.searchParams.set('comment', game.id);
+  else url.searchParams.delete('comment');
+  return url;
+}
+
+const initialFeedbackUrl = new URL(window.location.href);
+const returnSession = initialFeedbackUrl.searchParams.get('utterances');
+if (returnSession) {
+  try {
+    localStorage.setItem('utterances-session', returnSession);
+  } catch {
+    // The current visit can still use the returned session.
+  }
+  initialFeedbackUrl.searchParams.delete('utterances');
+  history.replaceState(null, '', initialFeedbackUrl);
+}
+
+function commentSession() {
+  try {
+    return returnSession || localStorage.getItem('utterances-session') || '';
+  } catch {
+    return returnSession || '';
+  }
+}
+
+function openFeedback(game) {
+  clearTimeout(commentTimer);
+  const url = feedbackUrl(game);
+  history.replaceState(null, '', url);
   select('#feedback-title').textContent = game.title + 'のコメント';
   const links = select('#feedback-links');
   links.replaceChildren();
-  if (game.issue) links.append(link('GitHubでコメントする ↗', issueUrl(game), 'button primary'));
   if (game.article) links.append(link('noteの作品紹介を開く ↗', game.article));
   const content = select('#feedback-content');
-  content.textContent = game.issue ? 'コメントを読み込み中…' : '感想はnoteの作品紹介記事からお寄せください。';
+  content.replaceChildren();
+  const guide = select('#feedback-guide');
+  guide.textContent = game.issue
+    ? 'ニックネームやRobloxの表示名を添えて、遊んだ感想を一言お願いします♪ コメントは公開されます。初回は「Sign in to comment」からGitHubにログインすると、この欄で投稿できます。'
+    : 'ニックネームやRobloxの表示名を添えて、noteの作品紹介記事に感想をお寄せください。';
   if (!feedback.open) feedback.showModal();
   if (!game.issue) return;
-  try {
-    const response = await fetch('https://api.github.com/repos/' + repository + '/issues/' + game.issue + '/comments?per_page=100', {
-      signal: controller.signal,
-      headers: { Accept: 'application/vnd.github+json' }
-    });
-    if (!response.ok) throw new Error('Comment fetch failed');
-    const comments = await response.json();
-    if (controller.signal.aborted) return;
-    content.replaceChildren();
-    if (!comments.length) {
-      content.textContent = 'まだコメントはありません。最初の感想をお待ちしています。';
-      return;
-    }
-    const list = element('ul', 'comments');
-    for (const comment of comments) {
-      const entry = element('li');
-      const header = element('div', 'comment-meta');
-      const date = element('time', '', new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', dateStyle: 'medium' }).format(new Date(comment.created_at)));
-      date.dateTime = comment.created_at;
-      header.append(element('strong', '', comment.user?.login || 'GitHubユーザー'), date);
-      entry.append(header, element('p', '', comment.body));
-      list.append(entry);
-    }
-    content.append(list);
-    if (response.headers.get('link')?.includes('rel="next"')) {
-      content.append(link('すべてのコメントをGitHubで読む ↗', issueUrl(game), 'article-link'));
-    }
-  } catch {
-    if (!controller.signal.aborted) content.textContent = 'コメントを取得できませんでした。上のGitHubリンクから確認できます。';
-  }
+
+  // Use a separate thread for each game. The callback URL restores this dialog after sign-in.
+  const source = new URL('/utterances.html', commentOrigin);
+  source.search = new URLSearchParams({
+    repo: repository,
+    'issue-number': String(game.issue),
+    theme: 'github-light',
+    origin: window.location.origin,
+    url: url.href,
+    title: game.title,
+    session: commentSession()
+  }).toString();
+  const status = element('p', '', 'コメント欄を読み込んでいます…');
+  status.setAttribute('role', 'status');
+  const frame = element('iframe', 'comment-frame');
+  frame.title = game.title + 'の公開コメント入力欄';
+  frame.referrerPolicy = 'origin';
+  frame.src = source.href;
+  commentFrame = frame;
+  content.append(status, frame);
+  commentTimer = setTimeout(() => {
+    status.replaceChildren('コメント欄の読み込みに時間がかかっています。', link('GitHubでコメント欄を開く ↗', issueUrl(game)));
+  }, 8000);
 }
+
+window.addEventListener('message', event => {
+  if (event.origin !== commentOrigin || !commentFrame || event.source !== commentFrame.contentWindow) return;
+  const { type, height } = event.data || {};
+  if (type !== 'resize' || !Number.isFinite(height) || height < 1) return;
+  clearTimeout(commentTimer);
+  select('#feedback-content [role="status"]').hidden = true;
+  commentFrame.style.height = Math.ceil(height) + 'px';
+});
 
 document.querySelectorAll('[data-collection]').forEach(control => {
   control.addEventListener('click', () => {
@@ -173,5 +248,14 @@ document.querySelectorAll('[data-collection]').forEach(control => {
 });
 query.addEventListener('input', render);
 sort.addEventListener('change', render);
-feedback.addEventListener('close', () => commentRequest?.abort());
+feedback.addEventListener('close', () => {
+  clearTimeout(commentTimer);
+  commentFrame = undefined;
+  select('#feedback-content').replaceChildren();
+  const url = new URL(window.location.href);
+  url.searchParams.delete('comment');
+  history.replaceState(null, '', url);
+});
 setCollection('all');
+const returnGame = gameCatalog.find(game => game.id === initialFeedbackUrl.searchParams.get('comment'));
+if (returnGame) openFeedback(returnGame);

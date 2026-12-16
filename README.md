@@ -21,6 +21,6 @@
 | article | 作品紹介のnote URL (HTTPS) |
 | issue | このリポジトリに作成した公開感想欄のIssue番号。省略時はnote記事に案内 |
 
-コメントの投稿・削除・モデレーションはGitHub Issues上で行います。サイトは公開コメントをAPIで読み込み、取得制限時はGitHubへのリンクを表示します。
+コメントはサイト内のUtterancesから投稿し、GitHub Issuesに保存されます。初回投稿には閲覧者によるGitHub認証が必要です。削除とモデレーションはGitHub Issues上で行えます。Utterancesはこの公開リポジトリに設定し、投稿元をutterances.jsonで指定します。
 
 掲載日とRobloxのゲーム公開日は別です。HOPHOPAME作品の画像はHOPHOPAMEのnote記事から読み込みます。
