@@ -49,3 +49,5 @@ const studioGames = [
 const memberGames = [];
 
 const gameCatalog = [...studioGames, ...memberGames];
+const magazineStudioIds = ['jump', 'speed', 'poyon'];
+const magazineGames = [...memberGames, ...magazineStudioIds.map(id => studioGames.find(game => game.id === id))];

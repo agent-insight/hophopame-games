@@ -6,7 +6,15 @@ const select = selector => document.querySelector(selector);
 const query = select('#query');
 const sort = select('#sort');
 const feedback = select('#feedback');
-let collection = 'all';
+const bookmarkKey = 'hophopame-game-bookmarks';
+const collectionTitles = {
+  all: 'ゲーム一覧',
+  members: 'マガジンメンバー作品',
+  studio: 'HOPHOPAME作品',
+  bookmarks: 'ブックマークした作品'
+};
+let collection = 'members';
+let bookmarks = loadBookmarks();
 let genre = '';
 let commentFrame;
 let commentTimer;
@@ -30,9 +38,58 @@ const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ja').trim(
 const dateText = date => date.replaceAll('-', '/');
 const issueUrl = game => 'https://github.com/' + repository + '/issues/' + game.issue;
 
+function loadBookmarks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(bookmarkKey) || '[]');
+    if (Array.isArray(saved)) return new Set(gameCatalog.filter(game => saved.includes(game.id)).map(game => game.id));
+  } catch {
+    // The catalog is available when browser storage is disabled or its data is invalid.
+  }
+  return new Set();
+}
+
+function collectionGames() {
+  if (collection === 'members') return magazineGames;
+  if (collection === 'studio') return studioGames;
+  if (collection === 'bookmarks') return gameCatalog.filter(game => bookmarks.has(game.id));
+  return gameCatalog;
+}
+
+function updateBookmarkButton(button, game) {
+  const saved = bookmarks.has(game.id);
+  button.setAttribute('aria-pressed', String(saved));
+  button.title = saved ? 'ブックマークを解除' : 'ブックマークに追加';
+}
+
+function toggleBookmark(game, button) {
+  const saved = bookmarks.has(game.id);
+  if (saved) bookmarks.delete(game.id);
+  else bookmarks.add(game.id);
+  let notice = game.title + (saved ? 'のブックマークを解除しました。' : 'をブックマークしました。');
+  try {
+    localStorage.setItem(bookmarkKey, JSON.stringify([...bookmarks]));
+  } catch {
+    notice = 'このブラウザでは保存できないため、ページを開いている間だけブックマークに反映します。';
+  }
+  select('#bookmark-count').textContent = bookmarks.size;
+  if (collection === 'bookmarks') {
+    const previous = button.closest('.game-card');
+    const nextId = (previous.nextElementSibling || previous.previousElementSibling)?.id;
+    if (!collectionGames().some(item => item.genre === genre)) genre = '';
+    updateGenres();
+    render();
+    const next = nextId && document.getElementById(nextId)?.querySelector('.card-bookmark');
+    (next || select('.bookmarks-tab')).focus({ preventScroll: true });
+  } else {
+    updateBookmarkButton(button, game);
+  }
+  select('#bookmark-status').textContent = notice;
+}
+
 function gameCard(game) {
   const card = element('article', 'game-card');
   card.id = 'game-' + game.id;
+  const media = element('div', 'game-media');
   const cover = link('', game.play, 'game-cover');
   cover.setAttribute('aria-label', game.title + 'をRobloxで遊ぶ');
   cover.style.backgroundColor = game.color || '#223955';
@@ -42,6 +99,15 @@ function gameCard(game) {
   image.src = game.image;
   image.addEventListener('error', () => image.remove(), { once: true });
   cover.append(image, element('span', 'genre-tag', game.genre));
+  const bookmark = element('button', 'card-bookmark');
+  bookmark.type = 'button';
+  bookmark.setAttribute('aria-label', game.title + 'のブックマーク');
+  const icon = element('span', 'bookmark-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  bookmark.append(icon);
+  updateBookmarkButton(bookmark, game);
+  bookmark.addEventListener('click', () => toggleBookmark(game, bookmark));
+  media.append(cover, bookmark);
   const body = element('div', 'game-body');
   const title = element('h3');
   title.append(link(game.title, game.play));
@@ -58,15 +124,15 @@ function gameCard(game) {
   body.append(title, element('p', 'subtitle', game.subtitle), element('p', 'creator', game.creator),
     element('p', 'description', game.description), date, actions);
   if (game.article) body.append(link('noteで作品紹介を読む ↗', game.article, 'article-link'));
-  card.append(cover, body);
+  card.append(media, body);
   return card;
 }
 
 function render() {
   const terms = normalize(query.value).split(/\s+/).filter(Boolean);
-  const games = gameCatalog.filter(game => {
+  const games = collectionGames().filter(game => {
     const searchable = normalize([game.title, game.subtitle, game.creator, game.genre, game.description].join(' '));
-    return (collection === 'all' || collection === game.collection) && (!genre || genre === game.genre) &&
+    return (!genre || genre === game.genre) &&
       terms.every(term => searchable.includes(term));
   });
   if (sort.value === 'new') games.sort((a, b) => b.listed.localeCompare(a.listed));
@@ -77,7 +143,17 @@ function render() {
   empty.hidden = games.length > 0;
   empty.replaceChildren();
   if (empty.hidden) return;
-  if (collection === 'members' && !memberGames.length) {
+  if (collection === 'bookmarks' && !bookmarks.size) {
+    empty.append(element('h3', '', 'まだブックマークした作品はありません。'));
+    const browse = element('button', 'button dark', 'メンバー作品を探す');
+    browse.type = 'button';
+    browse.addEventListener('click', () => {
+      query.value = '';
+      setCollection('members');
+      select('button[data-collection="members"]').focus();
+    });
+    empty.append(browse);
+  } else if (collection === 'members' && !magazineGames.length) {
     empty.append(element('h3', '', 'メンバー作品の掲載を受付中'),
       element('p', '', '掲載希望を受け付けた作品を順次追加します。マガジンでは、メンバーの開発日記やテストプレイ募集を読めます。'),
       link('マガジンの記事を見る ↗', magazineUrl, 'button dark'));
@@ -90,7 +166,7 @@ function render() {
     reset.type = 'button';
     reset.addEventListener('click', () => {
       query.value = '';
-      setCollection('all');
+      setCollection(collection);
       query.focus();
     });
     empty.append(reset);
@@ -98,7 +174,7 @@ function render() {
 }
 
 function updateGenres() {
-  const available = gameCatalog.filter(game => collection === 'all' || game.collection === collection);
+  const available = collectionGames();
   const choices = ['', ...new Set(available.map(game => game.genre))];
   select('#genres').replaceChildren(...choices.map(value => {
     const button = element('button', '', value || '全ジャンル');
@@ -116,7 +192,9 @@ function updateGenres() {
 function setCollection(value) {
   collection = value;
   genre = '';
+  select('#games-title').textContent = collectionTitles[collection];
   select('#member-template').hidden = value !== 'members';
+  select('#bookmark-help').hidden = value !== 'bookmarks';
   document.querySelectorAll('button[data-collection]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.collection === collection));
   });
@@ -242,12 +320,22 @@ window.addEventListener('message', event => {
 
 document.querySelectorAll('[data-collection]').forEach(control => {
   control.addEventListener('click', () => {
-    if (control.tagName === 'A') query.value = '';
+    if (control.tagName === 'A' || control.dataset.collection === 'bookmarks') query.value = '';
     setCollection(control.dataset.collection);
   });
 });
 query.addEventListener('input', render);
 sort.addEventListener('change', render);
+window.addEventListener('storage', event => {
+  if (event.key !== bookmarkKey && event.key !== null) return;
+  bookmarks = loadBookmarks();
+  select('#bookmark-count').textContent = bookmarks.size;
+  if (collection === 'bookmarks') {
+    if (!collectionGames().some(game => game.genre === genre)) genre = '';
+    updateGenres();
+  }
+  render();
+});
 feedback.addEventListener('close', () => {
   clearTimeout(commentTimer);
   commentFrame = undefined;
@@ -256,6 +344,7 @@ feedback.addEventListener('close', () => {
   url.searchParams.delete('comment');
   history.replaceState(null, '', url);
 });
-setCollection('all');
+select('#bookmark-count').textContent = bookmarks.size;
+setCollection('members');
 const returnGame = gameCatalog.find(game => game.id === initialFeedbackUrl.searchParams.get('comment'));
 if (returnGame) openFeedback(returnGame);

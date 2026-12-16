@@ -24,3 +24,5 @@
 コメントはサイト内のUtterancesから投稿し、GitHub Issuesに保存されます。初回投稿には閲覧者によるGitHub認証が必要です。削除とモデレーションはGitHub Issues上で行えます。Utterancesはこの公開リポジトリに設定し、投稿元をutterances.jsonで指定します。
 
 掲載日とRobloxのゲーム公開日は別です。HOPHOPAME作品の画像はHOPHOPAMEのnote記事から読み込みます。
+
+トップのマガジンメンバー作品には、メンバー掲載作品と `magazineStudioIds` で選んだHOPHOPAME作品を表示します。ブックマークは作品IDでブラウザのローカルストレージに保存されます。
