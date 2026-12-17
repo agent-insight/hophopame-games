@@ -32,9 +32,9 @@
   <meta property="og:url" content="https://agent-insight.github.io/hophopame-games/">
   <title>HOPHOPAME Games｜Robloxゲーム広場</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%235be3ba'/%3E%3Cpath d='m16 11 13 9-13 9z' fill='%2313233b'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="games.js?v=4" defer></script>
-  <script src="app.js?v=7" defer></script>
+  <script src="app.js?v=8" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">本文へ移動</a>
@@ -56,7 +56,7 @@
           <a class="button primary" href="#games" data-collection="members">メンバー作品を見る <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <a class="featured" aria-label="注目の作品 ＋1ジャンプ！をRobloxで遊ぶ" href="https://www.roblox.com/ja/games/111099071399142/1-JUMP-CLIMB-TO-SPACE-1" target="_blank" rel="noopener">
+      <a class="featured" data-play-game="jump" aria-label="注目の作品 ＋1ジャンプ！をRobloxで遊ぶ" href="https://www.roblox.com/ja/games/111099071399142/1-JUMP-CLIMB-TO-SPACE-1" target="_blank" rel="noopener">
         <img alt="" fetchpriority="high" src="https://assets.st-note.com/production/uploads/images/348421327/rectangle_large_type_2_1b5f51fa7387360c2c83810732e2438c.png?width=1200">
         <span class="feature-label">注目の作品</span>
         <span class="feature-caption">＋1ジャンプ！<span class="feature-play" aria-hidden="true">▶</span></span>
@@ -75,6 +75,11 @@
     </section>
 
     <section class="catalog" id="games" aria-labelledby="games-title">
+      <details class="site-activity" id="site-activity">
+        <summary>最近の更新 <span id="activity-latest"></span></summary>
+        <p id="activity-status" role="status">更新を読み込んでいます…</p>
+        <ul id="activity-list" class="activity-list" hidden></ul>
+      </details>
       <div class="section-head">
         <h2 id="games-title">マガジンメンバー作品</h2>
         <label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" placeholder="ゲーム名・作者名で検索" aria-label="ゲーム名・作者名で検索"></label>

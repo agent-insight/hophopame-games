@@ -66,6 +66,15 @@ h1 { margin: 0; font-size: clamp(2rem, 4.15vw, 3.35rem); line-height: 1.27; lett
 .feature-caption { position: absolute; inset: auto 16px 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: clamp(1.07rem,2vw,1.5rem); }
 .feature-play { display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; background: var(--mint); color: var(--ink); font-size: .9rem; }
 .catalog, #magazine, #submit { scroll-margin-top: 20px; }
+.site-activity { margin: 0 0 14px; color: var(--muted); font-size: .82rem; }
+.site-activity summary { width: fit-content; cursor: pointer; padding: .3rem .1rem; font-weight: 700; }
+#activity-latest { margin-left: .4rem; font-size: .74rem; font-weight: 400; }
+.site-activity p { margin: .4rem 0; }
+.activity-list { margin: .2rem 0 .45rem; padding: 0; list-style: none; border-left: 2px solid var(--line); }
+.activity-list li { display: grid; grid-template-columns: 7.5rem minmax(0,1fr); gap: .45rem; padding: .34rem .65rem; line-height: 1.55; }
+.activity-list time { font-variant-numeric: tabular-nums; }
+.activity-link { padding: 0; border: 0; background: none; text-align: left; color: var(--ink); text-decoration: underline; text-underline-offset: .15em; }
+@media (max-width: 480px) { .activity-list li { grid-template-columns: 1fr; gap: .05rem; } }
 .section-head { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
 .section-head h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.2rem); letter-spacing: -.045em; }
 .search { display: flex; align-items: center; gap: 10px; border: 1px solid #c6d3df; border-radius: 11px; background: white; min-height: 46px; padding: 0 12px; width: min(310px, 100%); color: var(--muted); }

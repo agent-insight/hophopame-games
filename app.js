@@ -44,6 +44,7 @@ function gameCard(game) {
   const card = element('article', 'game-card');
   card.id = 'game-' + game.id;
   const cover = link('', game.play, 'game-cover');
+  cover.dataset.playGame = game.id;
   cover.setAttribute('aria-label', game.title + 'をRobloxで遊ぶ');
   cover.style.backgroundColor = game.color || '#223955';
   if (game.image) {
@@ -57,11 +58,14 @@ function gameCard(game) {
   cover.append(element('span', 'genre-tag', game.genre));
   const body = element('div', 'game-body');
   const title = element('h3');
-  title.append(link(game.title, game.play));
+  const titleLink = link(game.title, game.play);
+  titleLink.dataset.playGame = game.id;
+  title.append(titleLink);
   const date = element('time', '', '掲載 ' + dateText(game.listed));
   date.dateTime = game.listed;
   const actions = element('div', 'game-actions');
   const play = link('▶ Robloxで遊ぶ', game.play, 'button card-play');
+  play.dataset.playGame = game.id;
   play.setAttribute('aria-label', game.title + 'をRobloxで遊ぶ');
   const comment = element('button', 'button comment-button', 'コメント');
   comment.type = 'button';
@@ -230,6 +234,7 @@ feedback.addEventListener('close', () => {
   const url = new URL(window.location.href);
   url.searchParams.delete('comment');
   history.replaceState(null, '', url);
+  loadCatalog();
 });
 function requestedGame() {
   const gameId = new URLSearchParams(window.location.search).get('comment');
@@ -240,19 +245,106 @@ setCollection('members');
 const returnGame = requestedGame();
 if (returnGame) openFeedback(returnGame);
 
-window.hophopameMemberCatalog = function (entries) {
-  if (!Array.isArray(entries) || !entries.length) return;
-  const registered = new Set(entries.map(game => game.id));
-  publishedMemberGames = [...entries, ...memberGames.filter(game => !registered.has(game.id))];
-  if (collection !== 'studio') {
-    if (!collectionGames().some(game => game.genre === genre)) genre = '';
-    updateGenres();
-    render();
+const activityPanel = select('#site-activity');
+const activityDate = new Intl.DateTimeFormat('ja-JP', {
+  timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+});
+const activityLabels = {
+  comment: 'にコメントが付きました',
+  play: 'のプレイリンクがクリックされました',
+  published: 'が掲載されました'
+};
+let lastCatalog = '';
+let catalogRequest;
+
+function renderActivity(activity) {
+  const gamesById = new Map([...studioGames, ...publishedMemberGames].map(game => [game.id, game]));
+  const rows = [];
+  const dates = [];
+  for (const update of activity) {
+    const game = gamesById.get(update.game);
+    if (!game || !Object.hasOwn(activityLabels, update.kind) || !Number.isFinite(update.at)) continue;
+    const date = new Date(update.at);
+    if (!Number.isFinite(date.getTime())) continue;
+    const row = element('li');
+    const time = element('time', '', activityDate.format(date));
+    time.dateTime = date.toISOString();
+    const action = element('button', 'activity-link', '『' + game.title + '』' + activityLabels[update.kind]);
+    action.type = 'button';
+    action.addEventListener('click', () => {
+      if (update.kind === 'comment') {
+        openFeedback(game);
+        return;
+      }
+      query.value = '';
+      setCollection('all');
+      const card = document.getElementById('game-' + game.id);
+      card.querySelector('h3 a').focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'center' });
+    });
+    row.append(time, action);
+    rows.push(row);
+    dates.push(time.textContent);
   }
+  select('#activity-list').replaceChildren(...rows);
+  select('#activity-list').hidden = !rows.length;
+  select('#activity-status').hidden = !!rows.length;
+  select('#activity-status').textContent = rows.length ? '' : '最近の更新はありません。';
+  select('#activity-latest').textContent = dates[0] ? dates[0] : '';
+}
+
+window.hophopameMemberCatalog = function (entries, activity) {
+  if (Array.isArray(entries) && JSON.stringify(entries) !== lastCatalog) {
+    lastCatalog = JSON.stringify(entries);
+    const registered = new Set(entries.map(game => game.id));
+    publishedMemberGames = [...entries, ...memberGames.filter(game => !registered.has(game.id))];
+    if (collection !== 'studio') {
+      if (!collectionGames().some(game => game.genre === genre)) genre = '';
+      updateGenres();
+      render();
+    }
+  }
+  if (Array.isArray(activity)) renderActivity(activity);
   const game = requestedGame();
   if (!returnGame && game && !feedback.open) openFeedback(game);
 };
 
-const catalogScript = document.createElement('script');
-catalogScript.src = guestCommentsUrl + '?catalog=members';
-document.head.append(catalogScript);
+function loadCatalog() {
+  if (catalogRequest) return;
+  const script = document.createElement('script');
+  script.src = guestCommentsUrl + '?catalog=members&refresh=' + Date.now();
+  catalogRequest = script;
+  const finish = () => {
+    script.remove();
+    catalogRequest = undefined;
+  };
+  script.addEventListener('load', finish, { once: true });
+  script.addEventListener('error', () => {
+    if (select('#activity-list').hidden) select('#activity-status').textContent = '更新を読み込めませんでした。';
+    finish();
+  }, { once: true });
+  document.head.append(script);
+}
+
+const recentPlay = new Map();
+function recordPlay(event) {
+  const play = event.target.closest('a[data-play-game]');
+  if (!play || event.defaultPrevented || (event.type === 'auxclick' && event.button !== 1)) return;
+  const game = play.dataset.playGame;
+  const now = Date.now();
+  if (now - (recentPlay.get(game) || 0) < 5 * 60 * 1000) return;
+  recentPlay.set(game, now);
+  fetch(guestCommentsUrl, {
+    method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+    keepalive: true, body: JSON.stringify({ action: 'play', game })
+  }).then(() => {
+    if (activityPanel.open) loadCatalog();
+  }).catch(() => recentPlay.delete(game));
+}
+
+document.addEventListener('click', recordPlay);
+document.addEventListener('auxclick', recordPlay);
+activityPanel.addEventListener('toggle', () => {
+  if (activityPanel.open) loadCatalog();
+});
+loadCatalog();
