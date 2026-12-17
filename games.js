@@ -46,8 +46,14 @@ const studioGames = [
 }));
 
 // 掲載希望の連絡を受けた作品を追加します。項目の説明はREADMEを参照。
-const memberGames = [];
+const memberGames = [{
+  id: 'roblox-94704608798858', collection: 'members', listed: '2026-12-17',
+  title: 'うんちを避けろ！', creator: 'KIKO', owner: 'Robloxians6w7r4a8c',
+  genre: 'アスレチック',
+  play: 'https://www.roblox.com/ja/games/94704608798858/',
+  image: 'https://tr.rbxcdn.com/180DAY-481e55e418640ea7ed55a9afb88c8aaf/500/280/Image/Jpeg/noFilter',
+  description: '飛んでくる、落ちてくるうんちを避けて、1分間逃げ切ったら勝ち！ おならダッシュで勝利数を稼ぎ、集めたコインでうんちの帽子やおならをゲット。',
+  extra: '親子でAIを使って制作。noteの紹介記事は後日執筆予定です。'
+}];
 
-const gameCatalog = [...studioGames, ...memberGames];
-const magazineStudioIds = ['jump', 'speed', 'poyon'];
-const magazineGames = [...memberGames, ...magazineStudioIds.map(id => studioGames.find(game => game.id === id))];
+const magazineStudioGames = ['jump', 'speed', 'poyon'].map(id => studioGames.find(game => game.id === id));

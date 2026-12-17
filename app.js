@@ -6,6 +6,7 @@ const select = selector => document.querySelector(selector);
 const query = select('#query');
 const sort = select('#sort');
 const feedback = select('#feedback');
+let publishedMemberGames = memberGames;
 const collectionTitles = {
   all: 'ゲーム一覧',
   members: 'マガジンメンバー作品',
@@ -34,9 +35,9 @@ const dateText = date => date.replaceAll('-', '/');
 const issueUrl = game => 'https://github.com/' + repository + '/issues/' + game.issue;
 
 function collectionGames() {
-  if (collection === 'members') return magazineGames;
+  if (collection === 'members') return [...publishedMemberGames, ...magazineStudioGames];
   if (collection === 'studio') return studioGames;
-  return gameCatalog;
+  return [...publishedMemberGames, ...studioGames];
 }
 
 function gameCard(game) {
@@ -45,12 +46,15 @@ function gameCard(game) {
   const cover = link('', game.play, 'game-cover');
   cover.setAttribute('aria-label', game.title + 'をRobloxで遊ぶ');
   cover.style.backgroundColor = game.color || '#223955';
-  const image = element('img');
-  image.alt = '';
-  image.loading = 'lazy';
-  image.src = game.image;
-  image.addEventListener('error', () => image.remove(), { once: true });
-  cover.append(image, element('span', 'genre-tag', game.genre));
+  if (game.image) {
+    const image = element('img');
+    image.alt = '';
+    image.loading = 'lazy';
+    image.src = game.image;
+    image.addEventListener('error', () => image.remove(), { once: true });
+    cover.append(image);
+  }
+  cover.append(element('span', 'genre-tag', game.genre));
   const body = element('div', 'game-body');
   const title = element('h3');
   title.append(link(game.title, game.play));
@@ -64,8 +68,13 @@ function gameCard(game) {
   comment.setAttribute('aria-label', game.title + 'のコメント');
   comment.addEventListener('click', () => openFeedback(game));
   actions.append(play, comment);
-  body.append(title, element('p', 'subtitle', game.subtitle), element('p', 'creator', game.creator),
-    element('p', 'description', game.description), date, actions);
+  body.append(title);
+  if (game.subtitle) body.append(element('p', 'subtitle', game.subtitle));
+  body.append(element('p', 'creator', game.creator));
+  if (game.owner) body.append(element('p', 'creator', 'Roblox所有者 ' + game.owner));
+  body.append(element('p', 'description', game.description));
+  if (game.extra) body.append(element('p', 'extra', game.extra));
+  body.append(date, actions);
   if (game.article) body.append(link('noteで作品紹介を読む ↗', game.article, 'article-link'));
   card.append(cover, body);
   return card;
@@ -74,7 +83,7 @@ function gameCard(game) {
 function render() {
   const terms = normalize(query.value).split(/\s+/).filter(Boolean);
   const games = collectionGames().filter(game => {
-    const searchable = normalize([game.title, game.subtitle, game.creator, game.genre, game.description].join(' '));
+    const searchable = normalize([game.title, game.subtitle, game.creator, game.owner, game.genre, game.description].join(' '));
     return (!genre || genre === game.genre) &&
       terms.every(term => searchable.includes(term));
   });
@@ -86,7 +95,7 @@ function render() {
   empty.hidden = games.length > 0;
   empty.replaceChildren();
   if (empty.hidden) return;
-  if (collection === 'members' && !magazineGames.length) {
+  if (collection === 'members' && !publishedMemberGames.length && !magazineStudioGames.length) {
     empty.append(element('h3', '', 'メンバー作品の掲載を受付中'),
       element('p', '', '掲載希望を受け付けた作品を順次追加します。マガジンでは、メンバーの開発日記やテストプレイ募集を読めます。'),
       link('マガジンの記事を見る ↗', magazineUrl, 'button dark'));
@@ -222,6 +231,28 @@ feedback.addEventListener('close', () => {
   url.searchParams.delete('comment');
   history.replaceState(null, '', url);
 });
+function requestedGame() {
+  const gameId = new URLSearchParams(window.location.search).get('comment');
+  return [...studioGames, ...publishedMemberGames].find(game => game.id === gameId);
+}
+
 setCollection('members');
-const returnGame = gameCatalog.find(game => game.id === initialFeedbackUrl.searchParams.get('comment'));
+const returnGame = requestedGame();
 if (returnGame) openFeedback(returnGame);
+
+window.hophopameMemberCatalog = function (entries) {
+  if (!Array.isArray(entries) || !entries.length) return;
+  const registered = new Set(entries.map(game => game.id));
+  publishedMemberGames = [...entries, ...memberGames.filter(game => !registered.has(game.id))];
+  if (collection !== 'studio') {
+    if (!collectionGames().some(game => game.genre === genre)) genre = '';
+    updateGenres();
+    render();
+  }
+  const game = requestedGame();
+  if (!returnGame && game && !feedback.open) openFeedback(game);
+};
+
+const catalogScript = document.createElement('script');
+catalogScript.src = guestCommentsUrl + '?catalog=members';
+document.head.append(catalogScript);

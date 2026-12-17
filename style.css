@@ -93,6 +93,7 @@ h1 { margin: 0; font-size: clamp(2rem, 4.15vw, 3.35rem); line-height: 1.27; lett
 .subtitle { margin: .28rem 0 .45rem; font-size: .8rem; color: #354d6a; }
 .creator, .game-body time { font-size: .73rem; color: var(--muted); }
 .creator { margin: 0; }
+.extra { margin: 0 0 .75rem; color: var(--muted); font-size: .8rem; line-height: 1.6; }
 .description { margin: .63rem 0 .82rem; color: #293e58; font-size: .85rem; line-height: 1.7; }
 .game-body time { display: block; margin-top: auto; }
 .game-actions { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px; margin: 10px 0 8px; }
